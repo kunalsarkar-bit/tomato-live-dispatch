@@ -1,0 +1,35 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      NODE_ENV: "production"
+      JWT_SECRET: "${JWT_SECRET:-tomato_live_prod_jwt_secret_change_me}"
+      PAYMENT_WEBHOOK_SECRET: "whsec_aiopen_r2_test"
+      ENABLE_EVAL_HOOKS: "true"
+      DATABASE_PATH: "/app/data/tomato.db"
+      REDIS_URL: "redis://redis:6379"
+      RIDER_SILENT_TIMEOUT_MS: "60000"
+      OFFER_TIMEOUT_MS: "30000"
+      RATE_LIMIT_ENABLED: "true"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+    volumes:
+      - tomato_data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  tomato_data:

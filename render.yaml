@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tomato-live-backend
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        value: whsec_aiopen_r2_test
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: DATABASE_PATH
+        value: /tmp/tomato.db
+      - key: RIDER_SILENT_TIMEOUT_MS
+        value: "60000"
+      - key: OFFER_TIMEOUT_MS
+        value: "30000"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
